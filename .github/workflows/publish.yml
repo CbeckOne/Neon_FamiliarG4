@@ -35,7 +35,7 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           tags: |
-            ghcr.io/${{ github.repository_owner }}/neon-familiar-console:latest
-            ghcr.io/${{ github.repository_owner }}/neon-familiar-console:${{ github.sha }}
+            ghcr.io/cbeckone/neon-familiar-console:latest
+            ghcr.io/cbeckone/neon-familiar-console:${{ github.sha }}
