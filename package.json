@@ -1,0 +1,21 @@
+{
+  "name": "neon-familiar-console",
+  "version": "1.0.0",
+  "description": "Local-first cyberpunk AI console for Ollama models",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "keywords": [
+    "ollama",
+    "local-ai",
+    "cyberpunk",
+    "express"
+  ],
+  "author": "Local Build",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

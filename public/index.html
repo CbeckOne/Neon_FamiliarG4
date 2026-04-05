@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Familiar Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-accent="cyan" data-anim="medium">
+    <div class="bg-layers" aria-hidden="true">
+      <div class="bg-grid"></div>
+      <div class="bg-glow"></div>
+      <div class="bg-scanlines"></div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar panel">
+        <div class="brand">
+          <div class="brand-orb"></div>
+          <div class="brand-copy">
+            <h1>Neon Familiar</h1>
+            <p>Local AI Console</p>
+          </div>
+        </div>
+
+        <nav id="sidebar-nav" class="side-nav">
+          <button class="side-link active" data-screen="chat">Chat</button>
+          <button class="side-link" data-screen="personalities">Personalities</button>
+          <button class="side-link" data-screen="presets">Context Presets</button>
+          <button class="side-link" data-screen="sessions">Sessions</button>
+          <button class="side-link" data-screen="tools">Tools</button>
+          <button class="side-link" data-screen="settings">Settings</button>
+          <button class="side-link" data-screen="status">System Status</button>
+        </nav>
+
+        <div class="side-footer">
+          <div class="side-line">
+            <span class="status-light" id="sidebar-backend-light"></span>
+            Backend
+          </div>
+          <div class="side-line">
+            <span class="status-light" id="sidebar-ollama-light"></span>
+            Ollama
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar panel">
+          <div class="topbar-left">
+            <button id="toggle-inspector-btn" class="ghost-btn">Toggle Inspector</button>
+            <span id="global-status-text">Booting Neon Familiar Console...</span>
+          </div>
+          <div class="topbar-right">
+            <span class="chip">
+              <span class="status-light" id="backend-light"></span>
+              Backend
+            </span>
+            <span class="chip">
+              <span class="status-light" id="ollama-light"></span>
+              Ollama
+            </span>
+            <span class="chip">Model: <strong id="active-model-display">None</strong></span>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <section id="screen-chat" class="screen active">
+            <div class="screen-header">
+              <h2>Chat Console</h2>
+              <div class="screen-actions">
+                <button id="chat-new-btn">New Chat</button>
+                <button id="chat-save-btn">Save Session</button>
+                <button id="chat-clear-btn">Clear Chat</button>
+                <button id="chat-stop-btn" class="warn-btn">Stop</button>
+              </div>
+            </div>
+
+            <div class="chat-controls panel">
+              <label>
+                Model
+                <select id="chat-model-select"></select>
+              </label>
+              <label>
+                Personality
+                <select id="chat-personality-select"></select>
+              </label>
+              <label>
+                Context Preset
+                <select id="chat-preset-select"></select>
+              </label>
+              <label>
+                Temperature
+                <input
+                  id="chat-temperature"
+                  type="range"
+                  min="0"
+                  max="2"
+                  value="0.7"
+                  step="0.05"
+                />
+                <span id="chat-temperature-value">0.70</span>
+              </label>
+              <label class="toggle-wrap">
+                <input id="chat-stream-toggle" type="checkbox" checked />
+                Stream
+              </label>
+              <label class="toggle-wrap">
+                <input id="chat-think-toggle" type="checkbox" checked />
+                Thinking
+              </label>
+            </div>
+
+            <div class="chat-toolbar panel">
+              <label>
+                Load Session
+                <select id="chat-load-select"></select>
+              </label>
+              <button id="chat-load-btn">Load Session</button>
+              <button id="chat-regenerate-btn">Regenerate Last</button>
+              <span id="chat-current-session-label">Session: Unsaved</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages panel"></div>
+
+            <div class="chat-composer panel">
+              <textarea
+                id="chat-input"
+                rows="4"
+                placeholder="Transmit instruction to selected familiar..."
+              ></textarea>
+              <div class="composer-row">
+                <button id="chat-send-btn" class="primary-btn">Send</button>
+                <span id="chat-response-meta">Idle</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-personalities" class="screen">
+            <div class="screen-header">
+              <h2>Personalities</h2>
+              <div class="screen-actions">
+                <button id="personality-new-btn">New</button>
+                <button id="personality-import-btn">Import JSON</button>
+              </div>
+            </div>
+
+            <div class="screen-grid two-col">
+              <div class="panel list-panel">
+                <input id="personality-search-input" type="search" placeholder="Search personalities..." />
+                <div id="personality-list" class="item-list"></div>
+              </div>
+
+              <div class="panel form-panel">
+                <input id="personality-id" type="hidden" />
+                <label>Name <input id="personality-name" type="text" /></label>
+                <label>Description <input id="personality-description" type="text" /></label>
+                <label>System Prompt <textarea id="personality-system-prompt" rows="6"></textarea></label>
+                <label>Tone <input id="personality-tone" type="text" /></label>
+                <label>Style Tags (comma-separated) <input id="personality-style-tags" type="text" /></label>
+                <label>Default Model <input id="personality-default-model" type="text" /></label>
+                <label>Default Temperature <input id="personality-default-temperature" type="number" min="0" max="2" step="0.05" /></label>
+                <label>Avatar Label <input id="personality-avatar-label" type="text" maxlength="4" /></label>
+                <label>Color Accent <input id="personality-color-accent" type="text" /></label>
+                <label class="toggle-wrap">
+                  <input id="personality-is-default" type="checkbox" />
+                  Set as Default Personality
+                </label>
+                <div class="button-row">
+                  <button id="personality-save-btn" class="primary-btn">Save</button>
+                  <button id="personality-duplicate-btn">Duplicate</button>
+                  <button id="personality-delete-btn" class="warn-btn">Delete</button>
+                  <button id="personality-export-btn">Export</button>
+                  <button id="personality-apply-btn">Apply to Chat</button>
+                  <button id="personality-preview-btn">Preview Prompt</button>
+                </div>
+                <textarea
+                  id="personality-preview-output"
+                  rows="5"
+                  readonly
+                  placeholder="System prompt preview appears here."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-presets" class="screen">
+            <div class="screen-header">
+              <h2>Context Presets</h2>
+              <div class="screen-actions">
+                <button id="preset-new-btn">New</button>
+                <button id="preset-import-btn">Import JSON</button>
+              </div>
+            </div>
+
+            <div class="screen-grid two-col">
+              <div class="panel list-panel">
+                <input id="preset-search-input" type="search" placeholder="Search presets..." />
+                <div id="preset-list" class="item-list"></div>
+              </div>
+
+              <div class="panel form-panel">
+                <input id="preset-id" type="hidden" />
+                <label>Name <input id="preset-name" type="text" /></label>
+                <label>Description <input id="preset-description" type="text" /></label>
+                <label>Context Text <textarea id="preset-context-text" rows="8"></textarea></label>
+                <label>Tags (comma-separated) <input id="preset-tags" type="text" /></label>
+                <div class="button-row">
+                  <button id="preset-save-btn" class="primary-btn">Save</button>
+                  <button id="preset-duplicate-btn">Duplicate</button>
+                  <button id="preset-delete-btn" class="warn-btn">Delete</button>
+                  <button id="preset-export-btn">Export</button>
+                  <button id="preset-apply-btn">Apply to Chat</button>
+                  <button id="preset-preview-btn">Preview</button>
+                </div>
+                <textarea
+                  id="preset-preview-output"
+                  rows="5"
+                  readonly
+                  placeholder="Context preset preview appears here."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-sessions" class="screen">
+            <div class="screen-header">
+              <h2>Sessions</h2>
+              <div class="screen-actions">
+                <button id="session-new-btn">New Session</button>
+                <button id="session-import-btn">Import JSON</button>
+              </div>
+            </div>
+
+            <div class="screen-grid two-col">
+              <div class="panel list-panel">
+                <input id="session-search-input" type="search" placeholder="Search sessions..." />
+                <div id="session-list" class="item-list"></div>
+              </div>
+
+              <div class="panel form-panel">
+                <input id="session-id" type="hidden" />
+                <label>Title <input id="session-title" type="text" /></label>
+                <label>Model <input id="session-model" type="text" /></label>
+                <label>Linked Personality <select id="session-personality-select"></select></label>
+                <label>Linked Context Preset <select id="session-preset-select"></select></label>
+                <label>Session Instructions <textarea id="session-instructions-field" rows="4"></textarea></label>
+                <label>Message Count <input id="session-message-count" type="text" readonly /></label>
+                <div class="button-row">
+                  <button id="session-save-btn" class="primary-btn">Save</button>
+                  <button id="session-open-btn">Open in Chat</button>
+                  <button id="session-duplicate-btn">Duplicate</button>
+                  <button id="session-delete-btn" class="warn-btn">Delete</button>
+                  <button id="session-export-btn">Export</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-tools" class="screen">
+            <div class="screen-header">
+              <h2>Prompt Tools</h2>
+            </div>
+            <div class="panel">
+              <p class="muted">
+                Click a tool to prefill the Chat composer with a structured prompt template.
+              </p>
+              <div id="tools-grid" class="tools-grid"></div>
+            </div>
+          </section>
+
+          <section id="screen-settings" class="screen">
+            <div class="screen-header">
+              <h2>Settings</h2>
+            </div>
+            <div class="panel form-panel">
+              <label>
+                Accent Theme
+                <select id="settings-accent-theme">
+                  <option value="cyan">Cyan Flux</option>
+                  <option value="magenta">Magenta Surge</option>
+                  <option value="emerald">Emerald Pulse</option>
+                </select>
+              </label>
+              <label>
+                Animation Intensity
+                <select id="settings-animation-intensity">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label>
+                Default Model
+                <select id="settings-default-model"></select>
+              </label>
+              <label>
+                Default Temperature
+                <input id="settings-default-temperature" type="range" min="0" max="2" step="0.05" />
+                <span id="settings-default-temperature-value">0.70</span>
+              </label>
+              <label>Default Personality <select id="settings-default-personality"></select></label>
+              <label>Default Context Preset <select id="settings-default-preset"></select></label>
+              <label class="toggle-wrap">
+                <input id="settings-auto-save" type="checkbox" />
+                Auto-save chats
+              </label>
+              <label class="toggle-wrap">
+                <input id="settings-markdown" type="checkbox" />
+                Markdown rendering
+              </label>
+              <label class="toggle-wrap">
+                <input id="settings-streaming" type="checkbox" />
+                Streaming responses
+              </label>
+              <label class="toggle-wrap">
+                <input id="settings-thinking" type="checkbox" />
+                Thinking mode
+              </label>
+              <label>Ollama Host <input id="settings-ollama-host" type="text" /></label>
+              <div class="button-row">
+                <button id="settings-save-btn" class="primary-btn">Save Settings</button>
+                <button id="settings-reset-btn" class="warn-btn">Reset App Data</button>
+                <button id="settings-export-backup-btn">Export Backup Pack</button>
+                <button id="settings-import-backup-btn">Import Backup Pack</button>
+              </div>
+              <textarea
+                id="settings-data-status"
+                rows="5"
+                readonly
+                placeholder="Storage and data status..."
+              ></textarea>
+            </div>
+          </section>
+
+          <section id="screen-status" class="screen">
+            <div class="screen-header">
+              <h2>System Status</h2>
+              <div class="screen-actions">
+                <button id="status-refresh-btn">Refresh</button>
+                <button id="status-test-prompt-btn">Test Prompt</button>
+              </div>
+            </div>
+
+            <div class="status-grid">
+              <div class="panel stat-card">
+                <h3>Backend</h3>
+                <p id="status-backend">Unknown</p>
+              </div>
+              <div class="panel stat-card">
+                <h3>Ollama</h3>
+                <p id="status-ollama">Unknown</p>
+              </div>
+              <div class="panel stat-card">
+                <h3>Selected Model</h3>
+                <p id="status-selected-model">None</p>
+              </div>
+              <div class="panel stat-card">
+                <h3>Personalities</h3>
+                <p id="status-personality-count">0</p>
+              </div>
+              <div class="panel stat-card">
+                <h3>Presets</h3>
+                <p id="status-preset-count">0</p>
+              </div>
+              <div class="panel stat-card">
+                <h3>Sessions</h3>
+                <p id="status-session-count">0</p>
+              </div>
+            </div>
+
+            <div class="screen-grid two-col">
+              <div class="panel">
+                <h3>Installed Models</h3>
+                <div id="status-model-list" class="item-list"></div>
+              </div>
+              <div class="panel">
+                <h3>Storage Health</h3>
+                <div id="status-storage-list" class="item-list"></div>
+              </div>
+            </div>
+
+            <div class="screen-grid two-col">
+              <div class="panel">
+                <h3>Recent Errors</h3>
+                <div id="status-error-list" class="item-list"></div>
+              </div>
+              <div class="panel">
+                <h3>Test Prompt Output</h3>
+                <textarea
+                  id="status-test-output"
+                  rows="10"
+                  readonly
+                  placeholder="Run test prompt for a quick end-to-end check."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="status-strip panel">
+          <span id="status-strip-text">System idle.</span>
+          <span id="status-strip-time"></span>
+        </footer>
+      </div>
+
+      <aside id="inspector-panel" class="inspector panel">
+        <h3>Prompt Inspector</h3>
+        <p class="muted">Final assembled system prompt before each request.</p>
+        <textarea id="assembled-prompt-preview" rows="12" readonly></textarea>
+        <label>
+          Session Instructions
+          <textarea id="session-instructions-input" rows="4"></textarea>
+        </label>
+        <label>
+          Ad Hoc System Addendum
+          <textarea id="adhoc-system-input" rows="4"></textarea>
+        </label>
+        <button id="refresh-prompt-preview-btn">Refresh Prompt Preview</button>
+        <p id="token-info" class="muted">No generation stats yet.</p>
+      </aside>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <input id="import-file-input" type="file" accept=".json,application/json" hidden />
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
